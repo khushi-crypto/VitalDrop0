@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VitalDrop | Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=11">
+</head>
+<body class="inner-page">
+
+  <div class="inner-bg"></div>
+  <div class="inner-overlay"></div>
+
+  <header class="nav">
+    <div class="brand">
+      <div class="logo">
+  <img src="{{ url_for('static', filename='images/logo.png') }}" alt="VitalDrop Logo">
+</div>
+      <div>
+        <div class="name">VitalDrop</div>
+        <div class="tag">Secure Login</div>
+      </div>
+    </div>
+
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
+      ☰
+    </button>
+
+    <nav id="primaryNav" class="links">
+      <a href="/">Home</a>
+      <a href="/register">Register</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/nearby-camps">Nearby Camps</a>
+      <a href="/emergency-request">Emergency Request</a>
+      <a class="btn ghost nav-cta" href="/">Back</a>
+    </nav>
+
+    <a class="btn ghost desktop-cta" href="/">Back</a>
+  </header>
+
+  <section class="section">
+    <div class="form-card" style="max-width: 480px; margin: 0 auto;">
+      <div style="margin-bottom: 18px;">
+        <h2>Login</h2>
+        <!-- <p class="muted-text">Only authorized users can perform dashboard actions.</p> -->
+      </div>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div id="flash-message" class="muted-text" style="margin-bottom:14px;">
+            {{ messages[0] }}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter username"
+            required
+          >
+        </div>
+
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn primary" style="width: 100%;">
+          Login
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const btn = document.querySelector(".nav-toggle");
+      const nav = document.getElementById("primaryNav");
+      if (!btn || !nav) return;
+
+      btn.addEventListener("click", () => {
+        const isOpen = nav.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      nav.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => {
+          nav.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        });
+      });
+    })();
+
+    (function () {
+      const flashMessage = document.getElementById("flash-message");
+      if (!flashMessage) return;
+
+      setTimeout(() => {
+        flashMessage.style.transition = "opacity 0.5s ease";
+        flashMessage.style.opacity = "0";
+
+        setTimeout(() => {
+          flashMessage.style.display = "none";
+        }, 500);
+      }, 3000);
+    })();
+  </script>
+
+</body>
+</html>

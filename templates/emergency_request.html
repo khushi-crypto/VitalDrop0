@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VitalDrop | Emergency Blood Request</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=11">
+</head>
+<body class="inner-page">
+
+  <div class="inner-bg"></div>
+  <div class="inner-overlay"></div>
+
+  <header class="nav">
+    <div class="brand">
+      <div class="logo">
+  <img src="{{ url_for('static', filename='images/logo.png') }}" alt="VitalDrop Logo">
+</div>
+      <div>
+        <div class="name">VitalDrop</div>
+        <div class="tag">Emergency Blood Support</div>
+      </div>
+    </div>
+
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
+      ☰
+    </button>
+
+    <nav id="primaryNav" class="links">
+      <a href="/">Home</a>
+      <a href="/register">Register</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/nearby-camps">Nearby Camps</a>
+      <a class="active" href="/emergency-request">Emergency Request</a>
+
+      {% if session.get('user_id') %}
+        <a class="btn ghost nav-cta" href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a class="btn ghost nav-cta" href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+    </nav>
+
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a class="btn ghost desktop-cta" href="/">Back</a>
+
+      {% if session.get('user_id') %}
+        <a class="btn ghost desktop-cta" href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a class="btn ghost desktop-cta" href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="form-card">
+      <h2>Emergency Blood Request</h2>
+      <p class="muted-text">Submit urgent blood requirement details. The system will show matching donors and nearby camps.</p>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div id="flash-message" class="muted-text" style="margin-top:10px;">
+            {{ messages[0] }}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" class="form">
+        <div class="grid2">
+          <div>
+            <label>Patient Name</label>
+            <input type="text" name="patient_name" value="{{ patient_name|default('') }}" required>
+          </div>
+
+          <div>
+            <label>Required Blood Group</label>
+            <select name="blood_group" required>
+              <option value="">Select Blood Group</option>
+              <option value="A+" {% if blood_group == 'A+' %}selected{% endif %}>A+</option>
+              <option value="A-" {% if blood_group == 'A-' %}selected{% endif %}>A-</option>
+              <option value="B+" {% if blood_group == 'B+' %}selected{% endif %}>B+</option>
+              <option value="B-" {% if blood_group == 'B-' %}selected{% endif %}>B-</option>
+              <option value="AB+" {% if blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+              <option value="AB-" {% if blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+              <option value="O+" {% if blood_group == 'O+' %}selected{% endif %}>O+</option>
+              <option value="O-" {% if blood_group == 'O-' %}selected{% endif %}>O-</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>City</label>
+            <input type="text" name="city" value="{{ city|default('') }}" required>
+          </div>
+
+          <div>
+            <label>Hospital</label>
+            <input type="text" name="hospital" value="{{ hospital|default('') }}" required>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>Contact Number</label>
+            <input type="text" name="contact_number" value="{{ contact_number|default('') }}" required>
+          </div>
+
+          <div>
+            <label>Urgency Note</label>
+            <input type="text" name="urgency_note" value="{{ urgency_note|default('') }}" placeholder="Example: Needed within 2 hours">
+          </div>
+        </div>
+
+        <button type="submit" class="btn primary full">Submit Emergency Request</button>
+      </form>
+    </div>
+  </section>
+
+  {% if matches %}
+  <section class="section">
+    <div class="table-card">
+      <h2>Matching Donors</h2>
+      <p class="muted-text">These registered donors match the required blood group.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Blood Group</th>
+              <th>Prediction</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Donation Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in matches %}
+            <tr>
+              <td>{{ d.id }}</td>
+              <td>{{ d.name }}</td>
+              <td>{{ d.blood_group }}</td>
+              <td><span class="pill2">{{ d.prediction }}</span></td>
+              <td>{{ d.phone }}</td>
+              <td>{{ d.email }}</td>
+              <td>
+                {% if d.donated == 1 %}
+                  <span class="pill-done">Donated</span>
+                {% else %}
+                  <span class="pill-pending">Available</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if camps %}
+  <section class="section">
+    <div class="table-card">
+      <h2>Nearby Matching Camps</h2>
+      <p class="muted-text">These camps are found for the requested city.</p>
+
+      <div class="request-camp-grid">
+        {% for camp in camps %}
+        <div class="request-camp-card">
+          <h3>{{ camp.camp_name }}</h3>
+          <p><strong>City:</strong> {{ camp.city }}</p>
+          <p><strong>Area:</strong> {{ camp.area if camp.area else 'N/A' }}</p>
+          <p><strong>Address:</strong> {{ camp.address }}</p>
+          <p><strong>Phone:</strong> {{ camp.phone }}</p>
+          {% if camp.email %}
+            <p><strong>Email:</strong> {{ camp.email }}</p>
+          {% endif %}
+
+          <div class="request-card-actions">
+            {% if camp.tel_link %}
+              <a href="{{ camp.tel_link }}" class="btn primary">Call</a>
+            {% endif %}
+            {% if camp.wa_link %}
+              <a href="{{ camp.wa_link }}" class="btn ghost" target="_blank">WhatsApp</a>
+            {% endif %}
+            {% if camp.mail_link %}
+              <a href="{{ camp.mail_link }}" class="btn ghost">Email</a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <script>
+    (function () {
+      const btn = document.querySelector(".nav-toggle");
+      const nav = document.getElementById("primaryNav");
+      if (!btn || !nav) return;
+
+      btn.addEventListener("click", () => {
+        const isOpen = nav.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      nav.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => {
+          nav.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        });
+      });
+    })();
+
+    (function () {
+      const flashMessage = document.getElementById("flash-message");
+      if (!flashMessage) return;
+
+      setTimeout(() => {
+        flashMessage.style.transition = "opacity 0.5s ease";
+        flashMessage.style.opacity = "0";
+
+        setTimeout(() => {
+          flashMessage.style.display = "none";
+        }, 500);
+      }, 3000);
+    })();
+  </script>
+
+</body>
+</html>

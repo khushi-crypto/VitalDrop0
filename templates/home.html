@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VitalDrop | Home</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=12">
+
+  <style>
+    /* ===== Navbar cleanup ===== */
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* ===== Updated logo ===== */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #c73931, #a81f1f);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(167, 31, 31, 0.18);
+      flex-shrink: 0;
+    }
+
+    .logo-mark svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    /* ===== Fade the pink preview card ===== */
+    .mock {
+      background: rgba(255, 248, 249, 0.84) !important;
+      border: 1px solid rgba(199, 157, 164, 0.28) !important;
+      box-shadow: 0 18px 45px rgba(68, 20, 28, 0.08) !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .mock-top {
+      background: rgba(246, 229, 232, 0.55) !important;
+      border-bottom: 1px solid rgba(199, 157, 164, 0.18);
+    }
+
+    .mock-top span {
+      background: rgba(120, 120, 120, 0.28) !important;
+    }
+
+    .mock-body h3 {
+      color: #222 !important;
+    }
+
+    .mock-body .row span {
+      color: #6f6f6f !important;
+    }
+
+    .mock-body .row b {
+      color: #1f1f1f !important;
+    }
+
+    .result {
+      background: rgba(246, 226, 230, 0.42) !important;
+      border: 1px solid rgba(209, 169, 176, 0.35) !important;
+    }
+
+    .result small {
+      color: #7a6a6d !important;
+    }
+
+    .result .big {
+      color: #2b2022 !important;
+    }
+
+    .mock-btn {
+      background: rgba(255, 255, 255, 0.9) !important;
+      border: 1px solid rgba(199, 157, 164, 0.22) !important;
+      color: #5e5e5e !important;
+      box-shadow: none !important;
+    }
+
+    .mock-btn:hover {
+      background: #ffffff !important;
+    }
+
+    /* optional small polish */
+    .hero-overlay {
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    @media (max-width: 900px) {
+      .nav-actions {
+        gap: 8px;
+      }
+
+      .logo-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="nav">
+   <div class="brand">
+  <div class="logo">
+  <img src="{{ url_for('static', filename='images/logo.png') }}" alt="VitalDrop Logo">
+</div>
+  <div>
+    <div class="name">VitalDrop</div>
+    <div class="tag">Smart Donor Prediction • Faster Emergency Support</div>
+  </div>
+</div>
+
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
+      ☰
+    </button>
+
+    <nav id="primaryNav" class="links">
+      <a class="active" href="/">Home</a>
+      <a href="/register">Register</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/nearby-camps">Nearby Camps</a>
+      <a href="/emergency-request">Emergency Request</a>
+      <a href="#how">How it works</a>
+      <a href="#impact">Impact</a>
+
+      {% if session.get('user_id') %}
+        <a class="btn ghost nav-cta" href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a class="btn ghost nav-cta" href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+    </nav>
+
+    <div class="nav-actions">
+      <a class="btn primary desktop-cta" href="/register">Become a Donor</a>
+
+      {% if session.get('user_id') %}
+        <a class="btn ghost desktop-cta" href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a class="btn ghost desktop-cta" href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-inner">
+      <div class="hero-left">
+        <!-- <div class="pill">ML + Donor Behaviour Analysis</div> -->
+        <h1>Every drop matters.<br>Make donation smarter with <span>VitalDrop</span>.</h1>
+        <p>
+          VitalDrop analyses donor behaviour (recency, frequency, history) and predicts donation likelihood to help
+          maintain a stable blood supply and respond faster in emergencies.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn primary" href="/register">Register as Donor</a>
+          <a class="btn ghost" href="/nearby-camps">🚑 Find Nearby Camps</a>
+          <a class="btn ghost" href="/emergency-request">🩸 Emergency Request</a>
+          <a class="btn ghost" href="#how">See how it works</a>
+        </div>
+
+        <div class="mini">
+          <div class="mini-card">
+            <div class="mini-title">Prediction</div>
+            <div class="mini-text">High / Medium / Low</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">Automation</div>
+            <div class="mini-text">Appreciation Email</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title">Emergency</div>
+            <div class="mini-text">Blood Request Support</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="mock">
+          <div class="mock-top">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="mock-body">
+            <h3>Quick Preview</h3>
+            <div class="row"><span>Recency</span><b>4 months</b></div>
+            <div class="row"><span>Frequency</span><b>2 / year</b></div>
+            <div class="result">
+              <small>Result</small>
+              <div class="big">High Donation Likelihood</div>
+            </div>
+            <button class="mock-btn" type="button">Send Appreciation Email</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section">
+    <div class="section-head">
+      <h2>How VitalDrop Works</h2>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="icon">1</div>
+        <h3>Collect Donor Data</h3>
+        <p>Registration + donation history is stored securely in a database.</p>
+      </div>
+      <div class="card">
+        <div class="icon">2</div>
+        <h3>ML Prediction</h3>
+        <p>Model uses recency & frequency to predict donation likelihood.</p>
+      </div>
+      <div class="card">
+        <div class="icon">3</div>
+        <h3>Emergency Support</h3>
+        <p>Urgent blood requests can be submitted and matched with donors and camps.</p>
+      </div>
+    </div>
+  </section>
+
+ <section id="impact" class="section alt">
+  <div class="section-head">
+    <h2>Impact Gallery</h2>
+    <p>Real community-focused blood support, awareness, and emergency response.</p>
+  </div>
+
+  <div class="gallery">
+    <figure class="shot">
+      <img src="https://images.unsplash.com/photo-1615461066841-6116e61058f4?auto=format&fit=crop&w=1200&q=80" alt="Blood donation process" />
+      <figcaption>Organized blood donation drives helping communities and hospitals.</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80" alt="Hospital support and care" />
+      <figcaption>Emergency medical support and faster response for critical patients.</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <img src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1200&q=80" alt="Healthcare volunteers and awareness" />
+      <figcaption>Awareness, teamwork, and healthcare volunteers encouraging safe donation.</figcaption>
+    </figure>
+  </div>
+</section>
+
+  <footer class="footer">
+    <div>© 2026 VitalDrop</div>
+    <div class="foot-note">Saving Lives Through Technology</div>
+  </footer>
+
+  <script>
+    (function () {
+      const btn = document.querySelector(".nav-toggle");
+      const nav = document.getElementById("primaryNav");
+      if (!btn || !nav) return;
+
+      btn.addEventListener("click", () => {
+        const isOpen = nav.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      nav.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => {
+          nav.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
